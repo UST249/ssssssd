@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول الأنظمة - مع الخطوات</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #0d1117; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background: #161b22; padding: 30px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.7); max-width: 750px; width: 100%; border: 1px solid #30363d; }
+        h1 { text-align: center; color: #58a6ff; font-size: 24px; margin-top: 0; }
+        .sub { text-align: center; color: #8b949e; font-size: 14px; margin-bottom: 25px; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .row > div { flex: 1; min-width: 150px; }
+        label { color: #c9d1d9; font-weight: bold; display: block; margin: 15px 0 5px; }
+        select, input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-size: 18px; direction: ltr; }
+        select { font-size: 16px; cursor: pointer; }
+        input:focus, select:focus { outline: 2px solid #58a6ff; border-color: transparent; }
+        .btn { width: 100%; padding: 14px; margin: 20px 0; background: #238636; color: white; border: none; border-radius: 10px; font-size: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: #2ea043; transform: scale(1.01); }
+        .result-box { background: #0d1117; border-radius: 12px; padding: 20px; border: 1px solid #30363d; margin-top: 10px; }
+        .result-item { display: flex; justify-content: space-between; padding: 12px 5px; border-bottom: 1px solid #21262d; color: #c9d1d9; font-size: 18px; }
+        .result-item:last-child { border-bottom: none; }
+        .result-item span:first-child { color: #8b949e; font-weight: bold; }
+        .result-item span:last-child { color: #f0883e; font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: 1px; word-break: break-all; }
+        .steps-box { background: #0d1117; border-radius: 12px; padding: 20px; border: 1px solid #30363d; margin-top: 15px; }
+        .step { padding: 10px; margin: 8px 0; background: #161b22; border-radius: 8px; border-right: 3px solid #58a6ff; color: #c9d1d9; font-size: 15px; line-height: 1.6; }
+        .step strong { color: #f0883e; }
+        .step .arrow { color: #58a6ff; margin: 0 8px; }
+        .step .result { color: #3fb950; font-family: 'Courier New', monospace; }
+        .bridge-note { background: #1c2333; padding: 12px; border-radius: 10px; color: #8b949e; font-size: 14px; text-align: center; margin-top: 15px; border-right: 4px solid #58a6ff; }
+        .error { color: #f85149; text-align: center; margin: 10px 0; padding: 10px; background: #1c1414; border-radius: 8px; }
+        .success { color: #3fb950; }
+        .toggle-steps { background: transparent; border: 1px solid #30363d; color: #8b949e; padding: 8px 16px; border-radius: 8px; cursor: pointer; margin: 10px 0; font-size: 14px; transition: 0.2s; }
+        .toggle-steps:hover { background: #21262d; color: #c9d1d9; }
+        @media (max-width: 500px) { .container { padding: 15px; } .row > div { min-width: 100%; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔢 محول الأنظمة العددية</h1>
+    <div class="sub">بطريقة <strong style="color:#f0883e;">الجسر</strong> مع عرض الخطوات</div>
+
+    <div class="row">
+        <div>
+            <label for="inputNumber">📥 الرقم:</label>
+            <input type="text" id="inputNumber" placeholder="مثال: 1010 أو 1A أو 25" value="FF">
+        </div>
+        <div>
+            <label for="inputBase">📌 نظام الإدخال:</label>
+            <select id="inputBase">
+                <option value="2">ثنائي (2)</option>
+                <option value="8">ثماني (8)</option>
+                <option value="10">عشري (10)</option>
+                <option value="16" selected>سداسي عشري (16)</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn" onclick="convert()">🔄 حوِّل مع الخطوات</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-item"><span>🔹 ثنائي (2)</span><span id="bin">---</span></div>
+        <div class="result-item"><span>🔸 ثماني (8)</span><span id="oct">---</span></div>
+        <div class="result-item"><span>🔹 عشري (10)</span><span id="dec">---</span></div>
+        <div class="result-item"><span>🔸 سداسي عشري (16)</span><span id="hex">---</span></div>
+    </div>
+
+    <button class="toggle-steps" onclick="toggleSteps()">📖 إظهار/إخفاء الخطوات</button>
+    
+    <div class="steps-box" id="stepsBox">
+        <div id="stepsContainer">
+            <div class="step">⏳ انتظر التحويل...</div>
+        </div>
+    </div>
+
+    <div class="bridge-note">
+        ⚡ مسار الجسر: <span id="bridgePath">الإدخال ← ثنائي ← الكل</span>
+    </div>
+    <div id="errorMsg" class="error"></div>
+</div>
+
+<script>
+let stepsVisible = true;
+
+function toggleSteps() {
+    stepsVisible = !stepsVisible;
+    document.getElementById('stepsBox').style.display = stepsVisible ? 'block' : 'none';
+}
+
+function convert() {
+    const input = document.getElementById('inputNumber').value.trim();
+    const base = parseInt(document.getElementById('inputBase').value);
+    const errorEl = document.getElementById('errorMsg');
+    const stepsContainer = document.getElementById('stepsContainer');
+    errorEl.textContent = '';
+    errorEl.className = 'error';
+    stepsContainer.innerHTML = '';
+
+    if (input === '') {
+        errorEl.textContent = '❌ الرجاء إدخال رقم';
+        return;
+    }
+
+    let decimalValue;
+    let steps = [];
+    
+    try {
+        const isNegative = input.startsWith('-');
+        const cleanInput = isNegative ? input.substring(1) : input;
+        
+        const validChars = {
+            2: /^[01]+$/,
+            8: /^[0-7]+$/,
+            10: /^[0-9]+$/,
+            16: /^[0-9A-Fa-f]+$/
+        };
+        
+        if (!validChars[base].test(cleanInput)) {
+            throw new Error(`أرقام غير صالحة للنظام ${base}`);
+        }
+        
+        decimalValue = parseInt(cleanInput, base);
+        if (isNaN(decimalValue) || !isFinite(decimalValue)) {
+            throw new Error('رقم غير صالح');
+        }
+        if (isNegative) decimalValue = -decimalValue;
+        
+    } catch (e) {
+        errorEl.textContent = `❌ خطأ: ${e.message || 'رقم غير صالح للنظام المحدد'}`;
+        return;
+    }
+
+    // معالجة الصفر
+    if (decimalValue === 0) {
+        document.getElementById('bin').textContent = '0';
+        document.getElementById('oct').textContent = '0';
+        document.getElementById('dec').textContent = '0';
+        document.getElementById('hex').textContent = '0';
+        document.getElementById('bridgePath').textContent = 'جميع الأنظمة = 0';
+        stepsContainer.innerHTML = `<div class="step">✅ الرقم صفر، جميع الأنظمة = 0</div>`;
+        return;
+    }
+
+    const isNegative = decimalValue < 0;
+    const absValue = Math.abs(decimalValue);
+    
+    // ====== الخطوة 1: التحويل إلى ثنائي (الجسر) ======
+    const binary = absValue.toString(2);
+    const sign = isNegative ? '-' : '';
+    
+    steps.push(`🔄 <strong>الخطوة 1: التحويل إلى ثنائي (الجسر)</strong>`);
+    
+    // شرح التحويل حسب النظام المصدر
+    const baseNames = { 2: 'ثنائي', 8: 'ثماني', 10: 'عشري', 16: 'سداسي عشري' };
+    const baseName = baseNames[base];
+    
+    if (base === 10) {
+        // من عشري إلى ثنائي (القسمة المتكررة)
+        steps.push(`📌 من <strong>عشري</strong> إلى <strong>ثنائي</strong> باستخدام القسمة على 2`);
+        let temp = absValue;
+        let binarySteps = [];
+        while (temp > 0) {
+            binarySteps.push(`${temp} ÷ 2 = ${Math.floor(temp/2)} ... الباقي ${temp % 2}`);
+            temp = Math.floor(temp/2);
+        }
+        steps.push(`<span style="color:#8b949e;">${binarySteps.reverse().join(' → ')}</span>`);
+        steps.push(`✅ الناتج: <span class="result">${sign}${binary}₂</span>`);
+        
+    } else if (base === 2) {
+        steps.push(`📌 الرقم <strong>ثنائي</strong> مباشرة: <span class="result">${sign}${binary}₂</span>`);
+        
+    } else if (base === 8) {
+        // من ثماني إلى ثنائي (كل رقم = 3 خانات)
+        steps.push(`📌 من <strong>ثماني</strong> إلى <strong>ثنائي</strong> (كل رقم ثماني = 3 خانات ثنائية)`);
+        const octDigits = input.replace('-', '').split('');
+        let binaryFromOct = '';
+        octDigits.forEach(d => {
+            const bin = parseInt(d, 8).toString(2).padStart(3, '0');
+            binaryFromOct += bin + ' ';
+            steps.push(`  ${d}₈ → ${bin}₂`);
+        });
+        steps.push(`✅ الناتج: <span class="result">${sign}${binary}₂</span>`);
+        
+    } else if (base === 16) {
+        // من سداسي عشري إلى ثنائي (كل رقم = 4 خانات)
+        steps.push(`📌 من <strong>سداسي عشري</strong> إلى <strong>ثنائي</strong> (كل رقم سداسي = 4 خانات ثنائية)`);
+        const hexDigits = input.replace('-', '').split('');
+        let binaryFromHex = '';
+        hexDigits.forEach(d => {
+            const bin = parseInt(d, 16).toString(2).padStart(4, '0');
+            binaryFromHex += bin + ' ';
+            steps.push(`  ${d}₁₆ → ${bin}₂`);
+        });
+        steps.push(`✅ الناتج: <span class="result">${sign}${binary}₂</span>`);
+    }
+    
+    // ====== الخطوة 2: من ثنائي إلى الأنظمة الأخرى ======
+    steps.push(`🔄 <strong>الخطوة 2: من ثنائي إلى جميع الأنظمة</strong>`);
+    
+    // إلى ثماني (تجميع كل 3 خانات)
+    const octal = absValue.toString(8);
+    let octSteps = [];
+    let binPadded = binary.padStart(Math.ceil(binary.length/3)*3, '0');
+    for (let i = 0; i < binPadded.length; i += 3) {
+        const group = binPadded.substr(i, 3);
+        const octDigit = parseInt(group, 2).toString(8);
+        octSteps.push(`${group}₂ → ${octDigit}₈`);
+    }
+    steps.push(`📌 تجميع الخانات الثنائية إلى <strong>ثماني</strong> (كل 3 خانات):`);
+    steps.push(`<span style="color:#8b949e;">${octSteps.join(' → ')}</span>`);
+    steps.push(`✅ الناتج: <span class="result">${sign}${octal}₈</span>`);
+    
+    // إلى عشري (حساب القيمة)
+    const decimal = absValue.toString(10);
+    steps.push(`📌 حساب القيمة <strong>العشرية</strong> من الثنائي:`);
+    let decCalc = [];
+    for (let i = 0; i < binary.length; i++) {
+        if (binary[i] === '1') {
+            const power = binary.length - 1 - i;
+            decCalc.push(`2^${power} = ${Math.pow(2, power)}`);
+        }
+    }
+    steps.push(`<span style="color:#8b949e;">${decCalc.join(' + ')} = ${decimal}</span>`);
+    steps.push(`✅ الناتج: <span class="result">${sign}${decimal}₁₀</span>`);
+    
+    // إلى سداسي عشري (تجميع كل 4 خانات)
+    const hex = absValue.toString(16).toUpperCase();
+    let hexSteps = [];
+    let binPaddedHex = binary.padStart(Math.ceil(binary.length/4)*4, '0');
+    for (let i = 0; i < binPaddedHex.length; i += 4) {
+        const group = binPaddedHex.substr(i, 4);
+        const hexDigit = parseInt(group, 2).toString(16).toUpperCase();
+        hexSteps.push(`${group}₂ → ${hexDigit}₁₆`);
+    }
+    steps.push(`📌 تجميع الخانات الثنائية إلى <strong>سداسي عشري</strong> (كل 4 خانات):`);
+    steps.push(`<span style="color:#8b949e;">${hexSteps.join(' → ')}</span>`);
+    steps.push(`✅ الناتج: <span class="result">${sign}${hex}₁₆</span>`);
+    
+    // ====== عرض النتائج ======
+    document.getElementById('bin').textContent = sign + binary;
+    document.getElementById('oct').textContent = sign + octal;
+    document.getElementById('dec').textContent = sign + decimal;
+    document.getElementById('hex').textContent = sign + hex;
+    
+    document.getElementById('bridgePath').textContent = 
+        `${baseName} (${input}) ← ثنائي ← جميع الأنظمة`;
+    
+    // ====== عرض الخطوات ======
+    stepsContainer.innerHTML = steps.map(step => 
+        `<div class="step">${step}</div>`
+    ).join('');
+    
+    // نجاح
+    errorEl.className = 'success';
+    errorEl.textContent = '✅ تم التحويل بنجاح';
+    setTimeout(() => {
+        if (errorEl.className === 'success') {
+            errorEl.textContent = '';
+        }
+    }, 3000);
+}
+
+// تشغيل عند التحميل
+window.onload = convert;
+</script>
+</body>
+</html>
